@@ -7,7 +7,7 @@ import { connectionPointRepository } from "../repository/connectionPoint.reposit
 import { encrypt } from "../utils/encrypt-mk-password";
 
 import { planRepository } from "../repository/plan.repository";
-import { TResPontoConexao } from "../types/connectionPoint";
+import { TGetPontoConexao, TResPontoConexao } from "../types/connectionPoint";
 import { clientIntegration } from "../integration/client.integration";
 import {
   TConnectionPointAddress,
@@ -28,7 +28,36 @@ export const connectionPointService = {
         );
       }
 
-      return serviceSuccess({ pontos });
+      const pontosFormatados: Partial<TGetPontoConexao>[] = pontos.map(
+        (ponto) => ({
+          id: ponto.id,
+          status: ponto.status,
+          loginMK: ponto.loginMk,
+          endereco:
+            ponto.tipoEndereco === "URBANO"
+              ? {
+                  tipoEndereco: "URBANO" as const,
+                  cep: ponto.cep ?? "",
+                  cidade: ponto.cidade ?? "",
+                  bairro: ponto.bairro ?? "",
+                  rua: ponto.rua ?? "",
+                  numero: Number(ponto.numero),
+                  complemento: ponto.complemento ?? undefined,
+                  latitude: ponto.latitude ?? undefined,
+                  longitude: ponto.longitude ?? undefined,
+                }
+              : {
+                  tipoEndereco: "RURAL" as const,
+                  nomeLocal: ponto.nomeLocal ?? "",
+                  cidadeReferencia: ponto.cidadeRefencia ?? "",
+                  complemento: ponto.complemento ?? undefined,
+                  latitude: ponto.latitude ?? undefined,
+                  longitude: ponto.longitude ?? undefined,
+                },
+        }),
+      );
+
+      return serviceSuccess({ pontos: pontosFormatados });
     } catch (error) {
       return serviceError(
         ServiceErrorCode.INTERNAL_ERROR,

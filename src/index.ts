@@ -6,6 +6,7 @@ import cors from "cors";
 import planRouter from "./routes/plan.route";
 import clientRouter from "./routes/client.route";
 import connectionPointRouter from "./routes/connectionPoint.route";
+import supportRouter from "./routes/support.route";
 
 dotenv.config();
 const app = express();
@@ -24,6 +25,7 @@ app.use(
 app.use("/planos", planRouter);
 app.use("/clientes", clientRouter);
 app.use("/ponto-conexao", connectionPointRouter);
+app.use("/suporte", supportRouter);
 app.use("/", async (req, res) => {
   res.send("Server running index");
 });
